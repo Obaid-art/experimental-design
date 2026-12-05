@@ -1,0 +1,30 @@
+<!doctype html><html><head><meta charset="utf-8"><title>self test</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css"><script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<link rel="stylesheet" href="css/app.css"></head><body data-motion="off"><pre id="out">running</pre><div id="stage" style="position:absolute;left:-9999px;width:1000px"></div>
+<script type="module">
+import { TOPICS } from './content/index.js';
+import { renderCard, beatsOf } from './js/engine.js';
+import { store } from './js/store.js';
+document.documentElement.dataset.motion = 'off';
+const out = document.getElementById('out'), stage = document.getElementById('stage');
+const errors = []; let cards = 0, beats = 0, katexErrors = 0;
+window.addEventListener('error', e => errors.push('window: ' + e.message));
+for (const t of TOPICS) for (const u of t.units) for (let i = 0; i < u.cards.length; i++) {
+  const c = u.cards[i]; c.id = `${t.id}.${u.id}.${i}`; c.color = t.color; cards++;
+  const nb = beatsOf(c);
+  for (let b = 0; b < nb; b++) {
+    try { const ctl = renderCard(stage, c, b, {}); beats++; await new Promise(r => setTimeout(r, 0)); }
+    catch (e) { errors.push(`${t.id}/${u.id} card ${i + 1} beat ${b}: ${e.message}`); }
+    const ke = stage.querySelectorAll('.katex-error'); if (ke.length) { katexErrors += ke.length; ke.forEach(k => errors.push(`${t.id}/${u.id} card ${i + 1} beat ${b}: katex error: ${k.textContent.slice(0, 80)}`)); }
+    const bad = [...stage.querySelectorAll('.slot')].filter(s => /\?/.test(s.textContent) && s.textContent.includes('?')); if (bad.length) errors.push(`${t.id}/${u.id} card ${i + 1} beat ${b}: unresolved slot ${bad.map(x => x.textContent).join(',')}`);
+    if (/NaN|undefined/.test(stage.textContent)) errors.push(`${t.id}/${u.id} card ${i + 1} beat ${b}: NaN/undefined in text`);
+  }
+  // check cards: exercise a pick / numeric path
+  if (c.type === 'check' && c.kind === 'mc') { try { const ctl = renderCard(stage, c, 0, {}); ctl.pick(0); if (!stage.querySelector('.feedback')) errors.push(`${t.id}/${u.id} card ${i + 1}: no feedback after pick`); } catch (e) { errors.push(`${t.id}/${u.id} card ${i + 1} pick: ${e.message}`); } }
+}
+// problems: render rich text through katex for errors
+import { rich } from './js/tex.js';
+let probParts = 0; for (const t of TOPICS) for (const p of t.problems || []) { const d = document.createElement('div'); d.innerHTML = rich(p.statement) + rich(p.title); for (const pt of p.parts) { probParts++; d.innerHTML += rich(pt.q) + pt.steps.map(rich).join('') + rich(pt.answer || ''); } const ke = d.querySelectorAll('.katex-error'); ke.forEach(k => errors.push(`${t.id} problem "${p.title}": katex error ${k.textContent.slice(0, 60)}`)); if (/NaN|undefined/.test(d.textContent)) errors.push(`${t.id} problem "${p.title}": NaN/undefined`); }
+localStorage.removeItem('expdesign.v1');
+out.textContent = `cards ${cards}, beats ${beats}, problem parts ${probParts}, katex errors ${katexErrors}, errors ${errors.length}\n` + errors.join('\n');
+</script></body></html>

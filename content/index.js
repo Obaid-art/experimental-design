@@ -1,0 +1,12 @@
+import t1 from './t1.js';
+import t2 from './t2.js';
+import t3 from './t3.js';
+import t4 from './t4.js';
+import t5 from './t5.js';
+import t6 from './t6.js';
+import t7 from './t7.js';
+import t8 from './t8.js';
+import t9 from './t9.js';
+import { install } from './films.js';
+export const TOPICS = [t1, t2, t3, t4, t5, t6, t7, t8, t9];
+install(TOPICS);
