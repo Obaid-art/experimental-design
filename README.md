@@ -14,7 +14,7 @@ then open http://localhost:5041/ . No build step, no dependencies to install (Ka
 
 ## Publish
 
-The folder is a static site: push it to a GitHub repository and enable GitHub Pages from the branch root. When a file changes, bump the `?v=N` on `css/app.css` and `js/app.js` in `index.html` so browsers reload them.
+Live at https://obaid-art.github.io/experimental-design/ (repository Obaid-art/experimental-design, GitHub Pages from the main branch root). To publish a change: commit in this folder and `git push`; Pages rebuilds in about a minute. When a file changes, bump the `?v=N` on `css/app.css` and `js/app.js` in `index.html` so browsers reload them.
 
 ## Layout
 

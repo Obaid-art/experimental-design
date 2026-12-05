@@ -147,7 +147,7 @@ const filmArea = film('Probability is area', 'A continuous variable has no bars.
     S.st = {}; const A = S.st.A = S.axes({ x: [0, 12], y: [0, 0.2], xticks: [0, 2, 4, 6, 8, 10, 12], yticks: [0, 0.1, 0.2], xlabel: 'x', ylabel: 'f(x)' });
     S.st.c = S.curve(A, lin(0, 12), gam); await S.reveal(S.st.c, 1800);
   } },
-  { cap: 'P(3 ≤ X ≤ 6) is the area between 3 and 6: 0.41 of the whole.', play: async S => {
+  { cap: 'P(3 ≤ X ≤ 6) is the area between 3 and 6: 0.36 of the whole.', play: async S => {
     const { A } = S.st; const a = S.area(A, gam, 3, 6); S.svg.insertBefore(a, S.st.c); await S.grow(a, 1800); const t = S.label(A.X(4.5), A.Y(0.03), gamInt(3, 6).toFixed(2), { anchor: 'middle', cls: 'big' }); await S.show(t);
   } },
   { cap: 'At a single point there is no width, so no area: P(X = 8) = 0. The height f(8) = 0.04 is a density, not a probability.', play: async S => {
