@@ -163,7 +163,7 @@ const RENDER = {
     const run = (i, animate) => { queue = queue.then(async () => {
       for (let j = done + 1; j < i; j++) { S.instant = true; await steps[j].play(S); done = j; }
       S.instant = !animate; cur = i; cap.querySelector('b').textContent = `${i + 1} of ${steps.length}`; cap.querySelector('span').innerHTML = rich(steps[i].cap);
-      await S.wait(500); // read the caption first, then watch
+      await S.wait(400); // read the caption first, then watch
       await steps[i].play(S); done = Math.max(done, i); S.instant = false;
     }).catch(e => console.error('film', card.title, e)); return queue; };
     cap.querySelector('.replay').addEventListener('click', () => { queue = queue.then(() => { S.clear(); done = -1; }); run(cur, true); });
